@@ -81,9 +81,10 @@ export function Library() {
           className="btn"
           disabled={refreshing || !online || !hasRelay(settings)}
           onClick={() => void refresh()}
-          title={settings?.lastRefreshAt ? t.library.lastSync(relativeTime(settings.lastRefreshAt)) : undefined}
+          aria-label={refreshing ? t.library.syncing : t.library.sync}
+          title={settings?.lastRefreshAt ? t.library.lastSync(relativeTime(settings.lastRefreshAt)) : t.library.sync}
         >
-          <Icon name="refresh" /> {refreshing ? t.library.syncing : t.library.sync}
+          <Icon name="refresh" /> <span className="btn-label">{refreshing ? t.library.syncing : t.library.sync}</span>
         </button>
       </TopBar>
       <main className="main stack">
