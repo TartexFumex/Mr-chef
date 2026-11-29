@@ -252,7 +252,7 @@ export const fr = {
     aiIntro: 'Elle reste chiffrée sur cet appareil.',
     provider: 'Fournisseur',
     start: 'Commencer à cuisiner',
-    skipAi: 'Passer : je créerai mes recettes à la main',
+    skipAi: 'Passer',
     skipAiHint: 'Vous pourrez ajouter une clé plus tard dans les Paramètres pour générer des recettes.',
   },
   relay: {

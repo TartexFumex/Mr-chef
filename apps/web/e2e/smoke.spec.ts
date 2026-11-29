@@ -296,7 +296,7 @@ test('sans clé d’API : Gaston prévient et la création manuelle reste possib
   await page.getByRole('button', { name: /Passer : recettes en local seulement/ }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await expect(page.getByRole('button', { name: 'Commencer à cuisiner' })).toBeDisabled()
-  await page.getByRole('button', { name: /Passer : je créerai mes recettes à la main/ }).click()
+  await page.getByRole('button', { name: 'Passer', exact: true }).click()
 
   await expect(page.getByText(/Il me faut une clé d’API/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Générer la recette' })).toBeDisabled()
