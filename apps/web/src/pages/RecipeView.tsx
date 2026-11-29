@@ -9,11 +9,10 @@ import { toast, toastError } from '../components/toast'
 import { TopBar } from '../components/TopBar'
 import type { RecipeRecord } from '../db/db'
 import { categoryLabel, unitLabel, useLang, useT } from '../i18n'
-import { PROVIDERS, reviseRecipe, type GenerationResult } from '../lib/ai'
+import { PROVIDERS, reviseRecipe, useAiProvider, type GenerationResult } from '../lib/ai'
 import { formatMinutes, modeSummary } from '../lib/format'
 import { errorMessage } from '../lib/mc'
 import { saveRecipe, useImageUrl, useRecipe } from '../lib/recipes'
-import { useSettings } from '../lib/settings'
 
 /** Lecture seule d'une recette : rien ne peut être modifié par mégarde, le bouton Modifier ouvre l'éditeur. */
 export function RecipeView() {
@@ -37,7 +36,6 @@ export function RecipeView() {
 function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
   const t = useT()
   const lang = useLang()
-  const settings = useSettings()
   const online = useOnline()
   const imageUrl = useImageUrl(rec.imageId)
   const navigate = useNavigate()
@@ -58,8 +56,8 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
     return () => window.clearInterval(id)
   }, [busy])
 
-  const provider = settings?.activeProvider ? PROVIDERS[settings.activeProvider] : null
-  const canRevise = online && !!provider && !busy && !proposal
+  const aiProvider = useAiProvider()
+  const canRevise = online && !!aiProvider && !busy && !proposal
   const shown = proposal && showing === 'new' ? proposal.recipe : rec.recipe
 
   async function revise(e?: React.FormEvent) {
@@ -171,7 +169,7 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
                 className="btn"
                 aria-expanded={askOpen}
                 disabled={!canRevise}
-                title={!online ? t.revise.offline : !provider ? t.home.noAi : undefined}
+                title={!online ? t.revise.offline : !aiProvider ? t.ai.needKey : undefined}
                 onClick={() => setAskOpen((o) => !o)}
               >
                 <Icon name="sparkle" /> {t.revise.open}
@@ -205,7 +203,7 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
                     }}
                   />
                   <div className="composer-row">
-                    <span className="pill">{provider?.label}</span>
+                    <span className="pill">{aiProvider && PROVIDERS[aiProvider].label}</span>
                     <button type="button" className="btn ghost" style={{ marginLeft: 'auto' }} onClick={() => setAskOpen(false)}>
                       {t.common.cancel}
                     </button>

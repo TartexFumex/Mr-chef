@@ -15,8 +15,8 @@ import {
   type RobotId,
 } from '@mr-chef/recipe-schema'
 import type { ProviderId } from '../../db/db'
-import { getSettings } from '../settings'
-import { getSecret } from '../vault'
+import { getSettings, useSettings } from '../settings'
+import { getSecret, useStoredSecretIds } from '../vault'
 import { anthropicProvider } from './anthropic'
 import { mistralProvider } from './mistral'
 import { openaiProvider } from './openai'
@@ -85,4 +85,16 @@ export function generateRecipe(wish: string, servings: number, opts: AiOpts = {}
 export async function reviseRecipe(current: Recipe, request: string, opts: AiOpts = {}): Promise<GenerationResult> {
   const res = await runModel(buildRevisionPrompt(recipeToAi(current), request, opts.lang ?? 'fr'), opts)
   return { ...res, recipe: carryRemoteIds(res.recipe, current) }
+}
+
+/**
+ * Fournisseur d'IA utilisable : actif et avec une clé enregistrée. `null` sans clé
+ * (l'utilisateur a passé cette étape), `undefined` pendant le chargement.
+ */
+export function useAiProvider(): ProviderId | null | undefined {
+  const settings = useSettings()
+  const stored = useStoredSecretIds()
+  if (!settings || !stored) return undefined
+  const id = settings.activeProvider
+  return id && stored.has(`ai:${id}`) ? id : null
 }
