@@ -46,6 +46,8 @@ img { max-width: 100%; display: block; }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn.block { width: 100%; }
 .btn.lg { min-height: 52px; font-size: 1.05rem; }
+/* Libellé masqué sur mobile : le bouton n'affiche que son icône (aria-label côté composant). */
+@media (max-width: 599px) { .btn .btn-label { display: none; } .btn:has(> .btn-label) { padding-inline: 12px; } }
 .icon-btn {
   display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
   border: 0; background: transparent; color: var(--ink); cursor: pointer; text-decoration: none;

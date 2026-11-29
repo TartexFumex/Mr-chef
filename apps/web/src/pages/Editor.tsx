@@ -172,6 +172,9 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
   const setStep = (si: number, p: Partial<Step>) => patch({ steps: draft.steps.map((x, i) => (i === si ? { ...x, ...p } : x)) })
   const editingStep = draft.steps.find((s) => s.key === modeStep)
 
+  const publishLabel = busy === 'publish' ? t.editor.publishing : online ? t.editor.publish : t.editor.publishOffline
+  const updateLabel = busy === 'publish' ? t.editor.updating : t.editor.update
+
   return (
     <>
       <TopBar title={draft.title || t.editor.untitled} back={`/recette/${rec.id}`}>
@@ -516,13 +519,20 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
           )}
         </div>
         {state === 'local' && (
-          <button type="button" className="btn primary" disabled={!!busy || !hasRelay(settings)} onClick={() => void run('publish')}>
-            <Icon name="upload" /> {busy === 'publish' ? t.editor.publishing : online ? t.editor.publish : t.editor.publishOffline}
+          <button
+            type="button"
+            className="btn primary"
+            disabled={!!busy || !hasRelay(settings)}
+            onClick={() => void run('publish')}
+            aria-label={publishLabel}
+            title={publishLabel}
+          >
+            <Icon name="upload" /> <span className="btn-label">{publishLabel}</span>
           </button>
         )}
         {state === 'desynced' && (
-          <button type="button" className="btn primary" disabled={!!busy} onClick={() => void run('publish')}>
-            <Icon name="refresh" /> {busy === 'publish' ? t.editor.updating : t.editor.update}
+          <button type="button" className="btn primary" disabled={!!busy} onClick={() => void run('publish')} aria-label={updateLabel} title={updateLabel}>
+            <Icon name="refresh" /> <span className="btn-label">{updateLabel}</span>
           </button>
         )}
         {state !== 'local' && (
