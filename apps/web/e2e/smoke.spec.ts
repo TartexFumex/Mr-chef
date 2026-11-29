@@ -47,7 +47,7 @@ test('premier lancement, génération, édition et bibliothèque', async ({ page
   await page.getByRole('button', { name: 'Continuer' }).click()
 
   await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
-  await page.getByRole('button', { name: 'Vérifier et enregistrer' }).click()
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await expect(page.getByText('••••3456')).toBeVisible()
   await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
 
@@ -125,7 +125,7 @@ test('la déconnexion prévient des recettes non publiées puis efface tout', as
   await page.getByRole('button', { name: /Passer : recettes en local seulement/ }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
-  await page.getByRole('button', { name: 'Vérifier et enregistrer' }).click()
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
 
   await page.getByRole('link', { name: 'Mes recettes' }).click()
@@ -149,7 +149,7 @@ test('transfert de configuration par QR code chiffré vers un nouvel appareil', 
   await page.getByText('Monsieur Cuisine Compact', { exact: true }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
-  await page.getByRole('button', { name: 'Vérifier et enregistrer' }).click()
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
   await expect(page.getByRole('heading', { name: 'Mr Chef' })).toBeVisible()
 
@@ -191,7 +191,7 @@ test('retouche par IA : petit carré d’attente, puis choix entre ancienne et n
   await page.getByRole('button', { name: /Passer : recettes en local seulement/ }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
-  await page.getByRole('button', { name: 'Vérifier et enregistrer' }).click()
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
   await page.getByPlaceholder(/Décrivez votre envie/).fill('Un velouté de potiron')
   await page.getByRole('button', { name: 'Générer la recette' }).click()
@@ -270,7 +270,7 @@ test('changer de robot après la génération adapte les programmes', async ({ p
   await page.getByText('Monsieur Cuisine Compact', { exact: true }).click()
   await page.getByRole('button', { name: 'Continuer' }).click()
   await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
-  await page.getByRole('button', { name: 'Vérifier et enregistrer' }).click()
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
   await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
 
   await page.getByPlaceholder(/Décrivez votre envie/).fill('Un velouté')
@@ -288,4 +288,19 @@ test('changer de robot après la génération adapte les programmes', async ({ p
   // Le choix survit au rechargement.
   await page.reload()
   await expect(robot).toHaveValue('smart')
+})
+
+test('sans clé d’API : Gaston prévient et la création manuelle reste possible', async ({ page }) => {
+  await page.goto('./#/onboarding')
+  await page.getByRole('button', { name: /Passer : je publierai plus tard/ }).click()
+  await page.getByRole('button', { name: /Passer : recettes en local seulement/ }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await expect(page.getByRole('button', { name: 'Commencer à cuisiner' })).toBeDisabled()
+  await page.getByRole('button', { name: /Passer : je créerai mes recettes à la main/ }).click()
+
+  await expect(page.getByText(/Il me faut une clé d’API/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Générer la recette' })).toBeDisabled()
+  await expect(page.getByRole('link', { name: /Ajouter une clé d’API/ })).toHaveAttribute('href', '#/parametres#ia')
+  await page.getByRole('button', { name: /Créer une recette à la main/ }).click()
+  await expect(page.getByLabel('Titre', { exact: true })).toHaveValue('Nouvelle recette')
 })
