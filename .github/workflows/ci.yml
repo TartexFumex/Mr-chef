@@ -26,6 +26,12 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Installer Chromium pour les tests de bout en bout
+        run: npx -w @mr-chef/web playwright install --with-deps chromium
       - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+      # Les tests de bout en bout tournent aussi sur les PR, pas seulement au déploiement.
+      - run: npm run test:e2e
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
