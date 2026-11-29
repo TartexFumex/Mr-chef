@@ -94,19 +94,19 @@ export async function buildBundle(choice: TransferChoice): Promise<TransferBundl
   return bundle
 }
 
-function toB64Url(bytes: Uint8Array): string {
+export function toB64Url(bytes: Uint8Array): string {
   let s = ''
   for (const b of bytes) s += String.fromCharCode(b)
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-function fromB64Url(text: string): Uint8Array {
+export function fromB64Url(text: string): Uint8Array {
   const b64 = text.replace(/-/g, '+').replace(/_/g, '/')
   const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4))
   return Uint8Array.from(bin, (c) => c.charCodeAt(0))
 }
 
-async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+export async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   const source = new ReadableStream<Uint8Array>({
     start(c) {
       c.enqueue(data)
@@ -117,7 +117,7 @@ async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionS
   return new Uint8Array(await new Response(out).arrayBuffer())
 }
 
-const canCompress = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'
+export const canCompress = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function'
 
 async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
   const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(normalizePassphrase(passphrase)), 'PBKDF2', false, [

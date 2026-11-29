@@ -199,6 +199,7 @@ ol.howto { padding-left: 22px; } ol.howto li + li { margin-top: 6px; }
 /* Transfert et aide */
 .qr { background: #fff; border-radius: var(--radius); padding: 8px; width: min(360px, 100%); margin: 0 auto; }
 .qr svg { width: 100%; height: auto; display: block; }
+.share-qr { width: 100%; max-width: 420px; padding: 4px; }
 .passphrase { font-size: 1.4rem; letter-spacing: .08em; }
 .scanner { width: 100%; border-radius: var(--radius); background: #000; aspect-ratio: 1; object-fit: cover; }
 .help h2 { margin-top: 28px; scroll-margin-top: 72px; }
