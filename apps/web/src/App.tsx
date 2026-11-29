@@ -13,6 +13,7 @@ import { Library } from './pages/Library'
 import { Onboarding } from './pages/Onboarding'
 import { RecipeView } from './pages/RecipeView'
 import { Settings } from './pages/Settings'
+import { Shared } from './pages/Shared'
 
 /** Redirige vers l'accueil de configuration tant que l'onboarding n'est pas terminé. */
 function Guard({ children }: { children: ReactNode }) {
@@ -53,6 +54,7 @@ export function App() {
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/importer" element={<Import />} />
           <Route path="/aide" element={<Help />} />
+          <Route path="/partage" element={<Shared />} />
           <Route path="/" element={<Guard><Home /></Guard>} />
           <Route path="/recettes" element={<Guard><Library /></Guard>} />
           <Route path="/recette/:id" element={<Guard><RecipeView /></Guard>} />

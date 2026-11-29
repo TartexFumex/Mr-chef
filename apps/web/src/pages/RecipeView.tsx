@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { CATEGORIES, COMPLEXITIES, NUTRIENTS, getRobot, type Recipe, type RobotId } from '@mr-chef/recipe-schema'
 import { useOnline } from '../components/Banners'
 import { ChefSays } from '../components/Chef'
+import { SharePanel } from '../components/SharePanel'
 import { Icon } from '../components/Icon'
 import { StatusBadge } from '../components/StatusBadge'
 import { toast, toastError } from '../components/toast'
@@ -50,6 +51,7 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
   const [proposal, setProposal] = useState<GenerationResult | null>(null)
   const [showing, setShowing] = useState<'new' | 'old'>('new')
   const [line, setLine] = useState(0)
+  const [sharing, setSharing] = useState(false)
   const abort = useRef<AbortController | null>(null)
   useEffect(() => () => abort.current?.abort(), [])
   useEffect(() => {
@@ -103,7 +105,11 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
     <>
       <TopBar title={shown.title || t.editor.untitled} back="/recettes">
         <StatusBadge rec={rec} />
+        <button type="button" className="icon-btn" aria-label={t.share.open} title={t.share.open} onClick={() => setSharing(true)}>
+          <Icon name="share" />
+        </button>
       </TopBar>
+      <SharePanel rec={rec} open={sharing} onClose={() => setSharing(false)} />
       <main className={proposal ? 'main recipe-view with-bar' : 'main recipe-view'}>
         {busy && (
           <div className="revise-pending" role="status" aria-live="polite">
@@ -247,7 +253,7 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
 }
 
 /** Contenu d'une recette (titre, infos, ingrédients, étapes…), affiché pour la version actuelle ou la version proposée. */
-function RecipeBody({
+export function RecipeBody({
   recipe: r,
   robotId,
   actions,

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { canScanQr, QrScanner } from '../components/QrScanner'
 import { TopBar } from '../components/TopBar'
 import { describeError, useT } from '../i18n'
+import { extractShareCode } from '../lib/share'
 import { applyBundle, decryptBundle, describeBundle, extractCode, formatPassphraseInput, type TransferBundle } from '../lib/transfer'
 
 /** Import d'une configuration depuis un QR code ou un lien chiffré. */
@@ -16,10 +17,16 @@ export function Import() {
   const [bundle, setBundle] = useState<TransferBundle | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const onScan = useCallback((text: string) => {
-    setCode(extractCode(text))
-    setScanning(false)
-  }, [])
+  const onScan = useCallback(
+    (text: string) => {
+      // Un QR code de recette scanné ici ouvre directement l'aperçu de la recette.
+      const share = extractShareCode(text)
+      if (share) return void navigate(`/partage?r=${share}`)
+      setCode(extractCode(text))
+      setScanning(false)
+    },
+    [navigate],
+  )
 
   async function unlock(e: React.FormEvent) {
     e.preventDefault()
