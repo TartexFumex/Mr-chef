@@ -17,7 +17,7 @@ import { useT } from '../i18n'
 
 const STEP_COUNT = 4
 
-/** Premier lancement : relais, session Monsieur Cuisine, robot, clé IA. */
+/** Premier lancement : relais, session Monsieur Cuisine, robot, clé IA (chaque étape peut être passée sauf le robot). */
 export function Onboarding() {
   const settings = useSettings()
   const t = useT()
@@ -149,6 +149,14 @@ export function Onboarding() {
               {t.onboarding.start}
             </button>
           </div>
+          {!hasKey && (
+            <>
+              <button type="button" className="btn ghost" onClick={() => void finish()}>
+                {t.onboarding.skipAi}
+              </button>
+              <p className="muted small">{t.onboarding.skipAiHint}</p>
+            </>
+          )}
         </section>
       )}
     </main>

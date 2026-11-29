@@ -108,25 +108,26 @@ export function AiKeyEditor({ provider: id, onChange }: { provider: ProviderId; 
                 {t.ai.getKey}
               </a>
             </span>
-            <input
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={provider.keyPlaceholder}
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
-          </label>
-          <div className="row">
-            <button type="submit" className="btn primary" disabled={busy || !value.trim()}>
-              {busy ? t.ai.checking : t.ai.verify}
-            </button>
-            {stored && (
-              <button type="button" className="btn ghost" onClick={() => setEditing(false)}>
-                {t.common.cancel}
+            {/* Le bouton est collé au champ : une seule action principale par écran. */}
+            <span className="key-input">
+              <input
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={provider.keyPlaceholder}
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+              <button type="submit" className="btn" disabled={busy || !value.trim()} title={t.ai.verify}>
+                {busy ? t.ai.checking : t.ai.save}
               </button>
-            )}
-          </div>
+            </span>
+          </label>
+          {stored && (
+            <button type="button" className="btn ghost" style={{ alignSelf: 'flex-start' }} onClick={() => setEditing(false)}>
+              {t.common.cancel}
+            </button>
+          )}
           {error && (
             <p className="notice error" role="alert">
               {error}

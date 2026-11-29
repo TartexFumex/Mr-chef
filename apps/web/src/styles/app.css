@@ -59,6 +59,9 @@ img { max-width: 100%; display: block; }
 label.field { display: block; }
 .field > span { display: block; font-weight: 600; margin-bottom: 4px; }
 .field .hint { font-weight: 400; color: var(--ink-2); font-size: .875rem; }
+.field > .key-input { display: flex; gap: 8px; align-items: stretch; }
+.key-input input { flex: 1; min-width: 0; }
+.key-input .btn { flex: none; }
 input[type=text], input[type=url], input[type=password], input[type=number], input[type=search], select, textarea {
   width: 100%; min-height: 44px; padding: 10px 12px; border-radius: var(--radius-sm);
   border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit;

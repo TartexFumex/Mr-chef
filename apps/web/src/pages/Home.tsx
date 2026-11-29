@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { getRobot } from '@mr-chef/recipe-schema'
+import { emptyRecipe, getRobot } from '@mr-chef/recipe-schema'
 import { ChefSays, pick } from '../components/Chef'
 import { Icon } from '../components/Icon'
 import { InstallPrompt } from '../components/InstallPrompt'
 import { NumberInput } from '../components/NumberInput'
 import { StatusBadge } from '../components/StatusBadge'
 import { useOnline } from '../components/Banners'
-import { generateRecipe, PROVIDERS } from '../lib/ai'
+import { generateRecipe, PROVIDERS, useAiProvider } from '../lib/ai'
 import { errorMessage } from '../lib/mc'
 import { createRecipeRecord, useRecipes } from '../lib/recipes'
 import { useSettings } from '../lib/settings'
@@ -17,6 +17,7 @@ import { useLang, useT } from '../i18n'
 export function Home() {
   const settings = useSettings()
   const recipes = useRecipes()
+  const aiProvider = useAiProvider()
   const t = useT()
   const lang = useLang()
   const navigate = useNavigate()
@@ -39,15 +40,16 @@ export function Home() {
 
   const recent = useMemo(() => [...(recipes ?? [])].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3), [recipes])
 
-  if (!settings) return null
+  if (!settings || aiProvider === undefined) return null
+  const noKey = aiProvider === null
   const portions = servings ?? settings.defaultServings
-  const provider = settings.activeProvider ? PROVIDERS[settings.activeProvider] : null
-  const model = settings.activeProvider ? (settings.models[settings.activeProvider] ?? provider?.defaultModels[0]?.label) : null
+  const provider = aiProvider ? PROVIDERS[aiProvider] : null
+  const model = aiProvider ? (settings.models[aiProvider] ?? provider?.defaultModels[0]?.label) : null
   const robot = getRobot(settings.robotId).name.replace(/^Monsieur Cuisine\s+/, '')
 
   async function generate(e: React.FormEvent) {
     e.preventDefault()
-    if (!wish.trim()) return
+    if (!wish.trim() || noKey) return
     setLine(0)
     setBusy(true)
     setError(null)
@@ -68,6 +70,15 @@ export function Home() {
       setBusy(false)
       abort.current = null
     }
+  }
+
+  async function createBlank() {
+    const id = await createRecipeRecord({
+      recipe: emptyRecipe({ title: t.editor.newRecipe, group: t.editor.ingredientsGroup }),
+      robotId: settings!.robotId,
+      origin: { provider: 'manual', model: null, prompt: null },
+    })
+    navigate(`/recette/${id}/modifier`)
   }
 
   function applyIdea(idea: string) {
@@ -105,16 +116,29 @@ export function Home() {
             <ChefSays live>
               <strong>{t.chef.error}</strong> <span role="alert">{error}</span>
             </ChefSays>
+          ) : noKey ? (
+            <ChefSays>{t.chef.needKey}</ChefSays>
           ) : (
             <ChefSays>{hello}</ChefSays>
           )}
-          <div className="ideas" role="group" aria-label={t.home.ideasLabel}>
-            {t.home.ideas.map((idea) => (
-              <button key={idea} type="button" className="idea" onClick={() => applyIdea(idea)}>
-                {idea}
+          {noKey ? (
+            <div className="row">
+              <Link to="/parametres#ia" className="btn primary">
+                <Icon name="key" /> {t.home.addKey}
+              </Link>
+              <button type="button" className="btn" onClick={() => void createBlank()}>
+                <Icon name="edit" /> {t.home.manual}
               </button>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="ideas" role="group" aria-label={t.home.ideasLabel}>
+              {t.home.ideas.map((idea) => (
+                <button key={idea} type="button" className="idea" onClick={() => applyIdea(idea)}>
+                  {idea}
+                </button>
+              ))}
+            </div>
+          )}
           {recent.length > 0 && (
             <section className="recent" aria-labelledby="recent-title">
               <h2 id="recent-title" className="label">
@@ -146,7 +170,8 @@ export function Home() {
             rows={2}
             value={wish}
             onChange={(e) => setWish(e.target.value)}
-            placeholder={t.home.placeholder}
+            placeholder={noKey ? t.home.noKeyPlaceholder : t.home.placeholder}
+            disabled={noKey}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) void generate(e)
             }}
@@ -159,12 +184,18 @@ export function Home() {
               <NumberInput min={1} max={20} value={portions} onChange={setServings} aria-label={t.home.servings} />
               <span aria-hidden>{t.home.servingsUnit}</span>
             </label>
-            <span className="pill">{provider ? provider.label : t.home.noAi}</span>
+            {provider ? (
+              <span className="pill">{provider.label}</span>
+            ) : (
+              <Link to="/parametres#ia" className="pill">
+                {t.home.noAi}
+              </Link>
+            )}
             <button
               type="submit"
               className="send"
               aria-label={t.home.generate}
-              title={t.home.generate}
+              title={noKey ? t.ai.needKey : t.home.generate}
               disabled={!wish.trim() || !online || !provider}
             >
               <Icon name="sparkle" />
