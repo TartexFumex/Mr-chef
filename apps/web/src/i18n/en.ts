@@ -294,7 +294,7 @@ export const en: Dict = {
     aiIntro: 'It stays encrypted on this device.',
     provider: 'Provider',
     start: 'Start cooking',
-    skipAi: 'Skip: I will write my recipes by hand',
+    skipAi: 'Skip',
     skipAiHint: 'You can add a key later in Settings to generate recipes.',
   },
   relay: {
