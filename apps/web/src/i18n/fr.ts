@@ -300,6 +300,7 @@ export const fr = {
     getKey: '(obtenir une clé)',
     checking: 'Vérification…',
     verify: 'Vérifier et enregistrer',
+    save: 'Enregistrer',
     model: 'Modèle',
     saved: (provider: string) => `Clé ${provider} enregistrée.`,
     savedUnverified: (provider: string) => `Clé ${provider} enregistrée sans vérification (fournisseur injoignable).`,

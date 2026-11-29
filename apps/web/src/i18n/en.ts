@@ -342,6 +342,7 @@ export const en: Dict = {
     getKey: '(get a key)',
     checking: 'Checking…',
     verify: 'Check and save',
+    save: 'Save',
     model: 'Model',
     saved: (provider: string) => `${provider} key saved.`,
     savedUnverified: (provider: string) => `${provider} key saved without checking (provider unreachable).`,
