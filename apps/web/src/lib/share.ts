@@ -24,7 +24,7 @@ interface Payload {
 }
 
 /** Au-delà, le QR code devient trop dense pour être lu de façon fiable sur un écran de téléphone. */
-export const QR_MAX_LENGTH = 1600
+export const QR_MAX_LENGTH = 2000
 
 /** Retire les clés locales et identifiants Monsieur Cuisine : inutiles chez le destinataire. */
 function strip(value: unknown): unknown {
