@@ -72,7 +72,8 @@ export interface ModeSpec {
   requiresDescription?: boolean
 }
 
-export type RobotId = 'smart' | 'compact' | 'connect' | 'mc4' | 'edition-plus'
+/** `none` : mode « Sans robot », recettes faites à la main, sans publication sur Monsieur Cuisine. */
+export type RobotId = 'smart' | 'compact' | 'connect' | 'mc4' | 'edition-plus' | 'none'
 
 export interface RobotProfile {
   id: RobotId
@@ -82,6 +83,8 @@ export interface RobotProfile {
   /** false tant que la publication d'une recette pour ce modèle n'a pas été vérifiée. */
   verified: boolean
   modes: ModeSpec[]
+  /** Pas de robot : étapes manuelles, aucun programme, publication sur Monsieur Cuisine impossible. */
+  manual?: boolean
   modules?: { code: string; label: string }[]
 }
 
@@ -202,6 +205,8 @@ export const ROBOTS: RobotProfile[] = [
     ],
   },
   { id: 'edition-plus', deviceTypeId: 11, name: 'Monsieur Cuisine Édition Plus', code: 'MC1.1', verified: true, modes: CONNECT_MODES },
+  // Pas d'appareil côté Monsieur Cuisine : deviceTypeId 0 ne correspond à aucun robot du site.
+  { id: 'none', deviceTypeId: 0, name: 'Sans robot', code: '', verified: true, modes: [], manual: true },
 ]
 
 export const DEFAULT_ROBOT_ID: RobotId = 'connect'
@@ -211,7 +216,12 @@ export function getRobot(id: RobotId | string | undefined | null): RobotProfile 
 }
 
 export function robotFromDeviceTypeId(deviceTypeId: number | undefined): RobotProfile | undefined {
-  return ROBOTS.find((r) => r.deviceTypeId === deviceTypeId)
+  return ROBOTS.find((r) => !r.manual && r.deviceTypeId === deviceTypeId)
+}
+
+/** Une recette pour ce robot peut-elle être publiée sur le site Monsieur Cuisine ? */
+export function canPublish(robot: RobotProfile): boolean {
+  return !robot.manual
 }
 
 export function modeSpec(robot: RobotProfile, type: string): ModeSpec | undefined {
@@ -243,5 +253,5 @@ export function maxTimeFor(spec: ModeSpec, s: { speed?: number }): number | unde
  * il n'est pas encore concerné.
  */
 export function canWeigh(robot: RobotProfile): boolean {
-  return !!modeSpec(robot, 'scale')?.weight
+  return !robot.manual && !!modeSpec(robot, 'scale')?.weight
 }

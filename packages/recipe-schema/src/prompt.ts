@@ -31,13 +31,43 @@ Rules:
 Programs available on this robot:
 {{programs}}`
 
-export function defaultSystemPrompt(locale: Locale = 'fr'): string {
+/** Consignes du mode « Sans robot » : recette faite à la main, sans programme. */
+export const MANUAL_SYSTEM_PROMPT = `Tu es un chef cuisinier français qui écrit des recettes à réaliser à la main, sans robot culinaire.
+
+Règles :
+- Écris en français, avec des quantités précises et des unités métriques.
+- Chaque étape se fait avec des ustensiles courants (couteau, planche, casserole, poêle, sauteuse, saladier, fouet, four, mixeur plongeant…). Précise dans le texte de l'étape l'ustensile, le feu (doux, moyen, vif) ou la température du four, et la durée.
+- Aucun robot n'est utilisé : le programme de chaque étape est toujours null.
+- Donne les temps de préparation et total en minutes.
+- Les valeurs nutritionnelles sont des estimations par portion.`
+
+export const MANUAL_SYSTEM_PROMPT_EN = `You are a chef who writes recipes to be cooked by hand, without a kitchen robot.
+
+Rules:
+- Write in English, with precise quantities and metric units.
+- Every step uses common kitchen tools (knife, cutting board, saucepan, frying pan, sauté pan, bowl, whisk, oven, stick blender…). State in the step text the tool, the heat (low, medium, high) or the oven temperature, and the duration.
+- No robot is used: the program of every step is always null.
+- Give preparation and total times in minutes.
+- Nutritional values are per-serving estimates.
+- Ingredient units must be one of: g, ml, c.c. (teaspoon), c.s. (tablespoon), pincée (pinch), caissette (punnet), unité (piece).`
+
+export function defaultSystemPrompt(locale: Locale = 'fr', robot?: RobotProfile): string {
+  if (robot?.manual) return locale === 'en' ? MANUAL_SYSTEM_PROMPT_EN : MANUAL_SYSTEM_PROMPT
   return locale === 'en' ? DEFAULT_SYSTEM_PROMPT_EN : DEFAULT_SYSTEM_PROMPT
 }
 
 export interface PromptOptions {
   /** Proposer une étape de pesée par ingrédient quand le robot a une balance (oui par défaut). */
   weighing?: boolean
+}
+
+/**
+ * Prompt système envoyé à l'IA. Le prompt personnalisé des Paramètres décrit le robot :
+ * en mode « Sans robot », on utilise toujours les consignes de cuisine manuelle (jamais de pesée).
+ */
+export function systemPromptFor(robot: RobotProfile, custom: string | null | undefined, locale: Locale = 'fr', opts: PromptOptions = {}): string {
+  if (robot.manual) return defaultSystemPrompt(locale, robot)
+  return renderSystemPrompt(custom ?? defaultSystemPrompt(locale), robot, locale, opts)
 }
 
 export function renderSystemPrompt(template: string, robot: RobotProfile, locale: Locale = 'fr', opts: PromptOptions = {}): string {

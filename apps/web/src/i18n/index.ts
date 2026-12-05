@@ -1,6 +1,6 @@
 import { McError } from '@mr-chef/mc-client'
 import { SessionParseError } from '@mr-chef/mc-client'
-import type { Fix } from '@mr-chef/recipe-schema'
+import type { Fix, RobotProfile } from '@mr-chef/recipe-schema'
 import { modeText } from '@mr-chef/recipe-schema'
 import { AiError } from '../lib/ai/types'
 import { useSettings } from '../lib/settings'
@@ -59,8 +59,13 @@ export function describeError(e: unknown, t: Dict = tr()): string {
   return t.common.unexpected
 }
 
+/** Nom du robot à afficher (« Sans robot » traduit pour le mode manuel). */
+export function robotName(robot: RobotProfile, t: Dict): string {
+  return robot.manual ? t.robot.none : robot.name
+}
+
 /** Ajustement appliqué à un programme, dans la langue active. */
-export function describeFix(f: Fix, t: Dict, robotName: string, lang: Lang): string {
+export function describeFix(f: Fix, t: Dict, robotName: string, lang: Lang, manual = false): string {
   const mode = modeText(f.mode, lang).label
   const prefix = f.stepIndex !== undefined ? t.fix.step(f.stepIndex + 1) : ''
   const v = f.value ?? 0
@@ -74,7 +79,7 @@ export function describeFix(f: Fix, t: Dict, robotName: string, lang: Lang): str
     case 'weight':
       return prefix + t.fix.weight(v, mode)
     case 'unavailable':
-      return prefix + t.fix.unavailable(mode, robotName)
+      return prefix + (manual ? t.fix.manual(mode) : t.fix.unavailable(mode, robotName))
     case 'replaced':
       return prefix + t.fix.replaced(mode, modeText(f.to ?? '', lang).label, robotName)
     default:

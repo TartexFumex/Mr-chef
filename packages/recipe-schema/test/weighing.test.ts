@@ -9,6 +9,7 @@ import {
   getRobot,
   ingredientGrams,
   renderSystemPrompt,
+  systemPromptFor,
   toMcPayload,
 } from '../src'
 
@@ -77,6 +78,7 @@ describe('pesée au robot', () => {
     expect(canWeigh(getRobot('compact'))).toBe(true)
     expect(canWeigh(getRobot('edition-plus'))).toBe(true)
     expect(canWeigh(getRobot('mc4'))).toBe(false)
+    expect(canWeigh(getRobot('none'))).toBe(false)
   })
 
   it('ajoute les consignes de pesée au prompt, même personnalisé, si le robot a une balance', () => {
@@ -87,6 +89,10 @@ describe('pesée au robot', () => {
     expect(fr).toContain('lait 1,03')
     expect(renderSystemPrompt('Mon prompt', getRobot('connect'), 'en')).toContain('Weighing ingredients')
     expect(renderSystemPrompt(defaultSystemPrompt('fr'), getRobot('mc4'), 'fr')).not.toContain('Pesée des ingrédients')
+    // Sans robot : jamais de pesée, même avec un prompt personnalisé ou le réglage activé.
+    expect(systemPromptFor(getRobot('none'), 'Mon prompt', 'fr', { weighing: true })).not.toContain('Pesée')
+    expect(systemPromptFor(getRobot('connect'), null, 'fr', { weighing: true })).toContain('Pesée des ingrédients')
+    expect(systemPromptFor(getRobot('connect'), null, 'fr', { weighing: false })).not.toContain('Pesée des ingrédients')
     expect(renderSystemPrompt(defaultSystemPrompt('fr'), getRobot('connect'), 'fr', { weighing: false })).not.toContain('Pesée des ingrédients')
   })
 
@@ -102,6 +108,8 @@ describe('pesée au robot', () => {
     expect(aiToRecipe(AiRecipeSchema.parse(lait), getRobot('compact')).recipe.steps[0]!.mode?.settings.weight).toBe(495)
     const ia = { ...ai, steps: [{ title: 'Peser le beurre', description: '', program: prog('scale', 123) }] }
     expect(aiToRecipe(AiRecipeSchema.parse(ia), getRobot('connect')).recipe.steps[0]!.mode?.settings.weight).toBe(125)
+    // Sans robot : aucune étape ne garde de programme de pesée.
+    expect(aiToRecipe(AiRecipeSchema.parse(ai), getRobot('none')).recipe.steps.every((s) => s.mode === null)).toBe(true)
   })
 
   it('envoie le poids cible de chaque pesée à Monsieur Cuisine', () => {
