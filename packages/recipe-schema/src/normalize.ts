@@ -1,4 +1,5 @@
 import type { AiRecipe } from './ai-schema'
+import { findIngredientIn, ingredientGrams, SPOON_ML } from './density'
 import { CATEGORIES, INGREDIENT_UNITS, SERVING_UNITS, type IngredientUnit, type ServingUnit } from './reference'
 import { newKey, type DeviceSettings, type Recipe, type Step } from './recipe'
 import { maxSpeedFor, maxTimeFor, modeSpec, type ModeSpec, type Range, type RobotProfile } from './robots'
@@ -138,6 +139,34 @@ function convertAmount(amount: string | number, rawUnit: string): string {
   return String(amount).trim()
 }
 
+/**
+ * Vérifie les étapes de pesée proposées par l'IA : poids calculé depuis la liste
+ * d'ingrédients quand il manque ou que des millilitres ont été pris pour des grammes,
+ * et pesée retirée (étape manuelle) sous le minimum de la balance.
+ */
+export function refineWeighing(recipe: Recipe, robot: RobotProfile): Recipe {
+  const range = modeSpec(robot, 'scale')?.weight
+  if (!range) return recipe
+  const ingredients = recipe.ingredientGroups.flatMap((g) => g.ingredients)
+  const steps = recipe.steps.map((step): Step => {
+    if (step.mode?.type !== 'scale') return step
+    const given = step.mode.settings.weight
+    const ing = findIngredientIn(`${step.title} ${step.description}`, ingredients)
+    const grams = ing ? ingredientGrams(ing) : undefined
+    let weight = given
+    if (grams !== undefined && ing) {
+      const volume = ing.unit === 'ml' || SPOON_ML[ing.unit] !== undefined
+      const ml = Number(ing.amount.replace(',', '.')) * (SPOON_ML[ing.unit] ?? 1)
+      // Pas de poids, ou volume recopié sans conversion : on prend l'estimation.
+      if (given === undefined || (volume && Math.round(ml) === given && grams !== given)) weight = grams
+    }
+    if (weight === undefined) return step
+    if (weight < range.min) return { ...step, mode: null }
+    return { ...step, mode: { ...step.mode, settings: { ...step.mode.settings, weight } } }
+  })
+  return { ...recipe, steps }
+}
+
 /** Convertit la réponse IA en recette locale conforme au robot. */
 export function aiToRecipe(ai: AiRecipe, robot: RobotProfile): { recipe: Recipe; fixes: Fix[] } {
   const categoryIds = ai.categories
@@ -188,7 +217,7 @@ export function aiToRecipe(ai: AiRecipe, robot: RobotProfile): { recipe: Recipe;
     }),
   }
   if (draft.ingredientGroups.length === 0) draft.ingredientGroups.push({ key: newKey('g'), name: 'Ingrédients', ingredients: [] })
-  return fitRecipeToRobot(draft, robot)
+  return fitRecipeToRobot(refineWeighing(draft, robot), robot)
 }
 
 /**

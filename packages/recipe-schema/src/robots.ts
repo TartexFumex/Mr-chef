@@ -236,3 +236,12 @@ export function maxTimeFor(spec: ModeSpec, s: { speed?: number }): number | unde
   if (l && (s.speed ?? 0) >= l.fromSpeed) return Math.min(spec.time.max, l.maxSeconds)
   return spec.time.max
 }
+
+/**
+ * Le robot a une balance pilotable étape par étape (programme `scale` avec un poids cible).
+ * Le MC4 pèse autrement (liste d'ingrédients par étape, format d'envoi non vérifié) :
+ * il n'est pas encore concerné.
+ */
+export function canWeigh(robot: RobotProfile): boolean {
+  return !!modeSpec(robot, 'scale')?.weight
+}

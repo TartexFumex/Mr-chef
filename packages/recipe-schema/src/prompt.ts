@@ -1,5 +1,6 @@
+import { DENSITIES, SPOON_ML } from './density'
 import { modeHint, modeText, type Locale } from './i18n'
-import type { RobotProfile } from './robots'
+import { canWeigh, modeSpec, type RobotProfile } from './robots'
 
 export const DEFAULT_SYSTEM_PROMPT = `Tu es un chef cuisinier français qui écrit des recettes pour le robot culinaire {{robot}}.
 
@@ -34,14 +35,47 @@ export function defaultSystemPrompt(locale: Locale = 'fr'): string {
   return locale === 'en' ? DEFAULT_SYSTEM_PROMPT_EN : DEFAULT_SYSTEM_PROMPT
 }
 
-export function renderSystemPrompt(template: string, robot: RobotProfile, locale: Locale = 'fr'): string {
+export interface PromptOptions {
+  /** Proposer une étape de pesée par ingrédient quand le robot a une balance (oui par défaut). */
+  weighing?: boolean
+}
+
+export function renderSystemPrompt(template: string, robot: RobotProfile, locale: Locale = 'fr', opts: PromptOptions = {}): string {
   const programs = robot.modes
     .map((m) => {
       const label = modeText(m.type, locale).label
       return `- ${m.type} (${label})${locale === 'fr' ? ' :' : ':'} ${modeHint(m, locale)}`
     })
     .join('\n')
-  return template.replaceAll('{{robot}}', robot.name).replaceAll('{{programs}}', programs)
+  const out = template.replaceAll('{{robot}}', robot.name).replaceAll('{{programs}}', programs)
+  // Ajouté après le modèle (même personnalisé) pour que la consigne suive le robot choisi.
+  const weighing = opts.weighing !== false ? weighingRules(robot, locale) : ''
+  return weighing ? `${out}\n\n${weighing}` : out
+}
+
+/**
+ * Consignes de pesée pour un robot à balance : une étape `scale` par ingrédient versé
+ * dans le bol, liquides compris (conversion ml → g par la masse volumique).
+ */
+export function weighingRules(robot: RobotProfile, locale: Locale = 'fr'): string {
+  if (!canWeigh(robot)) return ''
+  const w = modeSpec(robot, 'scale')!.weight!
+  const fr = locale === 'fr'
+  const dec = (n: number) => (fr ? String(n).replace('.', ',') : String(n))
+  const densities = DENSITIES.map((d) => `${d.label[locale]} ${dec(d.density)}`).join(' ; ')
+  return fr
+    ? `Pesée des ingrédients (ce robot a une balance intégrée) :
+- Avant d'incorporer un ingrédient dans le bol, ajoute une étape « scale » pour le peser directement dans le bol : weightGrams = son poids en grammes (${w.min} à ${w.max} g). Une étape par ingrédient, intitulée « Peser » suivi du nom exact de l'ingrédient tel qu'il figure dans la liste (ex. « Peser le lait »), avec un texte qui dit quoi verser (ex. « Versez le lait dans le bol. »).
+- Liquides compris : convertis les millilitres en grammes avec la masse volumique (g/ml) : ${densities}. Cuillères : c.s. = ${SPOON_ML['c.s.']} ml, c.c. = ${SPOON_ML['c.c.']} ml.
+- Garde l'unité habituelle dans la liste des ingrédients (ml pour les liquides) : la conversion ne vaut que pour l'étape de pesée.
+- Ne pèse pas ce qui fait moins de ${w.min} g (pincée, épices), ce qui se compte à la pièce (œufs, gousses d'ail) ni ce qui ne va pas dans le bol (panier vapeur, plat, four). Si plusieurs ingrédients entrent en même temps, enchaîne une pesée pour chacun, puis l'étape qui les travaille.
+- Si tu modifies une recette existante, ajoute les pesées qui manquent selon ces règles.`
+    : `Weighing ingredients (this robot has a built-in scale):
+- Before adding an ingredient to the bowl, add a "scale" step to weigh it straight into the bowl: weightGrams = its weight in grams (${w.min} to ${w.max} g). One step per ingredient, titled "Weigh" followed by the ingredient's exact name as written in the list (e.g. "Weigh the milk"), with a text saying what to pour (e.g. "Pour the milk into the bowl.").
+- Liquids included: convert millilitres to grams using the density (g/ml): ${densities}. Spoons: c.s. (tablespoon) = ${SPOON_ML['c.s.']} ml, c.c. (teaspoon) = ${SPOON_ML['c.c.']} ml.
+- Keep the usual unit in the ingredient list (ml for liquids): the conversion only applies to the weighing step.
+- Do not weigh anything under ${w.min} g (pinches, spices), anything counted by the piece (eggs, garlic cloves) or anything that does not go into the bowl (steamer basket, dish, oven). When several ingredients go in together, add one weighing step for each, then the step that processes them.
+- When you change an existing recipe, add any missing weighing steps according to these rules.`
 }
 
 export function buildUserPrompt(wish: string, servings: number, locale: Locale = 'fr'): string {
