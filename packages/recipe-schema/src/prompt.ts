@@ -1,4 +1,4 @@
-import { DENSITIES, SPOON_ML } from './density'
+import { DENSITIES, SPOON_ML, WEIGH_MIN_GRAMS, WEIGH_STEP_GRAMS } from './density'
 import { modeHint, modeText, type Locale } from './i18n'
 import { canWeigh, modeSpec, type RobotProfile } from './robots'
 
@@ -65,16 +65,16 @@ export function weighingRules(robot: RobotProfile, locale: Locale = 'fr'): strin
   const densities = DENSITIES.map((d) => `${d.label[locale]} ${dec(d.density)}`).join(' ; ')
   return fr
     ? `Pesée des ingrédients (ce robot a une balance intégrée) :
-- Avant d'incorporer un ingrédient dans le bol, ajoute une étape « scale » pour le peser directement dans le bol : weightGrams = son poids en grammes (${w.min} à ${w.max} g). Une étape par ingrédient, intitulée « Peser » suivi du nom exact de l'ingrédient tel qu'il figure dans la liste (ex. « Peser le lait »), avec un texte qui dit quoi verser (ex. « Versez le lait dans le bol. »).
+- Avant d'incorporer un ingrédient dans le bol, ajoute une étape « scale » pour le peser directement dans le bol : weightGrams = son poids en grammes, arrondi au multiple de ${WEIGH_STEP_GRAMS} g le plus proche (${WEIGH_MIN_GRAMS} à ${w.max} g). Une étape par ingrédient, intitulée « Peser » suivi du nom exact de l'ingrédient tel qu'il figure dans la liste (ex. « Peser le lait »), avec un texte qui dit quoi verser (ex. « Versez le lait dans le bol. »).
 - Liquides compris : convertis les millilitres en grammes avec la masse volumique (g/ml) : ${densities}. Cuillères : c.s. = ${SPOON_ML['c.s.']} ml, c.c. = ${SPOON_ML['c.c.']} ml.
 - Garde l'unité habituelle dans la liste des ingrédients (ml pour les liquides) : la conversion ne vaut que pour l'étape de pesée.
-- Ne pèse pas ce qui fait moins de ${w.min} g (pincée, épices), ce qui se compte à la pièce (œufs, gousses d'ail) ni ce qui ne va pas dans le bol (panier vapeur, plat, four). Si plusieurs ingrédients entrent en même temps, enchaîne une pesée pour chacun, puis l'étape qui les travaille.
+- Ne pèse que les quantités d'au moins ${WEIGH_MIN_GRAMS} g : la balance avance de ${WEIGH_STEP_GRAMS} g en ${WEIGH_STEP_GRAMS} g. Pas de pesée pour le reste (beurre en noix, épices, pincées), ni pour ce qui se compte à la pièce (œufs, gousses d'ail) ou ce qui ne va pas dans le bol (panier vapeur, plat, four). Si plusieurs ingrédients entrent en même temps, enchaîne une pesée pour chacun, puis l'étape qui les travaille.
 - Si tu modifies une recette existante, ajoute les pesées qui manquent selon ces règles.`
     : `Weighing ingredients (this robot has a built-in scale):
-- Before adding an ingredient to the bowl, add a "scale" step to weigh it straight into the bowl: weightGrams = its weight in grams (${w.min} to ${w.max} g). One step per ingredient, titled "Weigh" followed by the ingredient's exact name as written in the list (e.g. "Weigh the milk"), with a text saying what to pour (e.g. "Pour the milk into the bowl.").
+- Before adding an ingredient to the bowl, add a "scale" step to weigh it straight into the bowl: weightGrams = its weight in grams, rounded to the nearest ${WEIGH_STEP_GRAMS} g (${WEIGH_MIN_GRAMS} to ${w.max} g). One step per ingredient, titled "Weigh" followed by the ingredient's exact name as written in the list (e.g. "Weigh the milk"), with a text saying what to pour (e.g. "Pour the milk into the bowl.").
 - Liquids included: convert millilitres to grams using the density (g/ml): ${densities}. Spoons: c.s. (tablespoon) = ${SPOON_ML['c.s.']} ml, c.c. (teaspoon) = ${SPOON_ML['c.c.']} ml.
 - Keep the usual unit in the ingredient list (ml for liquids): the conversion only applies to the weighing step.
-- Do not weigh anything under ${w.min} g (pinches, spices), anything counted by the piece (eggs, garlic cloves) or anything that does not go into the bowl (steamer basket, dish, oven). When several ingredients go in together, add one weighing step for each, then the step that processes them.
+- Only weigh quantities of at least ${WEIGH_MIN_GRAMS} g: the scale moves in ${WEIGH_STEP_GRAMS} g steps. No weighing for anything smaller (knobs of butter, spices, pinches), nor for anything counted by the piece (eggs, garlic cloves) or anything that does not go into the bowl (steamer basket, dish, oven). When several ingredients go in together, add one weighing step for each, then the step that processes them.
 - When you change an existing recipe, add any missing weighing steps according to these rules.`
 }
 

@@ -359,7 +359,7 @@ export const en: Dict = {
     robot: 'Robot',
     defaultServings: 'Default servings',
     weigh: 'Weigh each ingredient with the robot’s scale',
-    weighHint: 'Generated recipes add a weighing step before each ingredient goes into the bowl, liquids included (millilitres converted to grams using their density).',
+    weighHint: 'Generated recipes add a weighing step before each ingredient of 50 g or more goes into the bowl, liquids included (millilitres converted to grams using their density). The scale moves in 5 g steps.',
     weighUnavailable: (robot: string) => `Mr Chef does not support step-by-step weighing on the ${robot} yet.`,
     prompt: 'System prompt',
     promptIntro: (robot: string) => `Instructions sent to the AI. {{robot}} = “${robot}”, {{programs}} = its programs.`,

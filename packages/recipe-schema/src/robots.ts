@@ -108,7 +108,7 @@ const CONNECT_MODES: ModeSpec[] = [
   { type: 'kneading', time: { min: 45, max: 120 } },
   { type: 'steaming', time: { min: 1, max: 3600 } },
   { type: 'roasting', temperature: { min: 0, max: 130 }, time: { min: 1, max: 840 } },
-  { type: 'scale', weight: { min: 5, max: 5000 }, requiresDescription: true },
+  { type: 'scale', weight: { min: 5, max: 5000, step: 5 }, requiresDescription: true },
   { type: 'turbo', time: { min: 1, max: 20 }, requiresDescription: true },
 ]
 
@@ -124,7 +124,7 @@ const COMPACT_MODES: ModeSpec[] = [
   { type: 'kneading', time: { min: 45, max: 90 } },
   { type: 'steaming', time: { min: 1, max: 3600 } },
   { type: 'roasting', temperature: { min: 100, max: 130, values: steps(100, 130) }, time: { min: 1, max: 840 } },
-  { type: 'scale', weight: { min: 1, max: 3000 }, requiresDescription: true },
+  { type: 'scale', weight: { min: 1, max: 3000, step: 5 }, requiresDescription: true },
   // Turbo « lite » : une impulsion sans réglage de durée.
   { type: 'turbo', requiresDescription: true },
 ]
@@ -136,7 +136,7 @@ const SMART_MODES: ModeSpec[] = [
   { type: 'kneadingLiquidDough', time: { min: 45, max: 360 } },
   { type: 'steaming', time: { min: 1, max: 3600 } },
   { type: 'roasting', temperature: TEMP_0_130, time: { min: 1, max: 840 } },
-  { type: 'scale', weight: { min: 5, max: 5000 }, requiresDescription: true },
+  { type: 'scale', weight: { min: 5, max: 5000, step: 5 }, requiresDescription: true },
   { type: 'turbo', time: { min: 1, max: 20 }, requiresDescription: true },
   { type: 'sousVide', temperature: { min: 40, max: 85 }, time: { min: min(15), max: min(720), step: 60 }, timeUnit: 'minutes' },
   { type: 'slowCooking', temperature: { min: 37, max: 95, values: [37, ...steps(40, 95)] }, time: { min: min(15), max: min(480), step: 60 }, timeUnit: 'minutes' },

@@ -82,7 +82,8 @@ describe('pesée au robot', () => {
   it('ajoute les consignes de pesée au prompt, même personnalisé, si le robot a une balance', () => {
     const fr = renderSystemPrompt(defaultSystemPrompt('fr'), getRobot('compact'), 'fr')
     expect(fr).toContain('Pesée des ingrédients')
-    expect(fr).toContain('(1 à 3000 g)')
+    expect(fr).toContain('(50 à 3000 g)')
+    expect(fr).toContain('au moins 50 g')
     expect(fr).toContain('lait 1,03')
     expect(renderSystemPrompt('Mon prompt', getRobot('connect'), 'en')).toContain('Weighing ingredients')
     expect(renderSystemPrompt(defaultSystemPrompt('fr'), getRobot('mc4'), 'fr')).not.toContain('Pesée des ingrédients')
@@ -93,12 +94,14 @@ describe('pesée au robot', () => {
     const { recipe } = aiToRecipe(AiRecipeSchema.parse(ai), getRobot('connect'))
     const w = recipe.steps.map((s) => (s.mode?.type === 'scale' ? s.mode.settings.weight : null))
     // Farine telle quelle ; lait 500 ml recopié en grammes -> 515 ; lait de coco sans poids -> 100 ;
-    // huile convertie par l'IA (28 g) conservée ; vanille 5 g = minimum de la balance du Connect.
-    expect(w).toEqual([250, 515, 100, 28, 5, null])
-    const compact = aiToRecipe(AiRecipeSchema.parse(ai), getRobot('compact')).recipe
-    expect(compact.steps[4]!.mode?.settings.weight).toBe(5)
-    const light = { ...ai, steps: [{ title: 'Peser le sel', description: '', program: prog('scale', 2) }] }
-    expect(aiToRecipe(AiRecipeSchema.parse(light), getRobot('connect')).recipe.steps[0]!.mode).toBeNull()
+    // huile (28 g) et vanille (5 g) sous 50 g : étapes gardées sans pesée.
+    expect(w).toEqual([250, 515, 100, null, null, null])
+    expect(recipe.steps[3]!.title).toBe('Peser l’huile')
+    // Poids arrondi au pas de 5 g de la balance : 480 ml de lait = 494 g -> 495 g.
+    const lait = { ...ai, ingredientGroups: [{ name: 'Pâte', ingredients: [{ name: 'Lait', amount: '480', unit: 'ml' }] }], steps: [{ title: 'Peser le lait', description: '', program: prog('scale') }] }
+    expect(aiToRecipe(AiRecipeSchema.parse(lait), getRobot('compact')).recipe.steps[0]!.mode?.settings.weight).toBe(495)
+    const ia = { ...ai, steps: [{ title: 'Peser le beurre', description: '', program: prog('scale', 123) }] }
+    expect(aiToRecipe(AiRecipeSchema.parse(ia), getRobot('connect')).recipe.steps[0]!.mode?.settings.weight).toBe(125)
   })
 
   it('envoie le poids cible de chaque pesée à Monsieur Cuisine', () => {

@@ -1,5 +1,5 @@
 import type { AiRecipe } from './ai-schema'
-import { findIngredientIn, ingredientGrams, SPOON_ML } from './density'
+import { findIngredientIn, ingredientGrams, SPOON_ML, WEIGH_MIN_GRAMS, WEIGH_STEP_GRAMS } from './density'
 import { CATEGORIES, INGREDIENT_UNITS, SERVING_UNITS, type IngredientUnit, type ServingUnit } from './reference'
 import { newKey, type DeviceSettings, type Recipe, type Step } from './recipe'
 import { maxSpeedFor, maxTimeFor, modeSpec, type ModeSpec, type Range, type RobotProfile } from './robots'
@@ -142,7 +142,7 @@ function convertAmount(amount: string | number, rawUnit: string): string {
 /**
  * Vérifie les étapes de pesée proposées par l'IA : poids calculé depuis la liste
  * d'ingrédients quand il manque ou que des millilitres ont été pris pour des grammes,
- * et pesée retirée (étape manuelle) sous le minimum de la balance.
+ * poids arrondi au pas de la balance (5 g) et pesée retirée (étape manuelle) sous 50 g.
  */
 export function refineWeighing(recipe: Recipe, robot: RobotProfile): Recipe {
   const range = modeSpec(robot, 'scale')?.weight
@@ -161,7 +161,9 @@ export function refineWeighing(recipe: Recipe, robot: RobotProfile): Recipe {
       if (given === undefined || (volume && Math.round(ml) === given && grams !== given)) weight = grams
     }
     if (weight === undefined) return step
-    if (weight < range.min) return { ...step, mode: null }
+    // Trop peu pour une balance au pas de 5 g : l'étape reste, sans programme.
+    if (weight < Math.max(WEIGH_MIN_GRAMS, range.min)) return { ...step, mode: null }
+    weight = Math.min(range.max, Math.round(weight / WEIGH_STEP_GRAMS) * WEIGH_STEP_GRAMS)
     return { ...step, mode: { ...step.mode, settings: { ...step.mode.settings, weight } } }
   })
   return { ...recipe, steps }

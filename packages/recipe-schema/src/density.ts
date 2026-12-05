@@ -27,6 +27,14 @@ export const DENSITIES: { keys: string[]; density: number; label: { fr: string; 
   { keys: ['eau', 'water', 'bouillon', 'broth', 'stock', 'fond', 'vin', 'wine', 'biere', 'beer', 'jus', 'juice', 'vinaigre', 'vinegar', 'cafe', 'coffee', 'the', 'tea'], density: 1.0, label: { fr: 'eau, bouillon, vin, jus', en: 'water, stock, wine, juice' } },
 ]
 
+/**
+ * Poids en dessous duquel Mr Chef ne propose pas de pesée au robot : la balance
+ * avance de 5 g en 5 g, trop grossier pour les petites quantités.
+ */
+export const WEIGH_MIN_GRAMS = 50
+/** Résolution de la balance des robots, en grammes. */
+export const WEIGH_STEP_GRAMS = 5
+
 /** Contenance des cuillères, en ml. */
 export const SPOON_ML: Record<string, number> = { 'c.s.': 15, 'c.c.': 5 }
 

@@ -317,7 +317,7 @@ export const fr = {
     robot: 'Robot',
     defaultServings: 'Portions par défaut',
     weigh: 'Peser chaque ingrédient avec la balance du robot',
-    weighHint: 'Les recettes générées ajoutent une étape de pesée avant chaque ingrédient versé dans le bol, liquides compris (millilitres convertis en grammes selon la masse volumique).',
+    weighHint: 'Les recettes générées ajoutent une étape de pesée avant chaque ingrédient d’au moins 50 g versé dans le bol, liquides compris (millilitres convertis en grammes selon la masse volumique). La balance avance de 5 g en 5 g.',
     weighUnavailable: (robot: string) => `Le ${robot} n’a pas de pesée étape par étape prise en charge par Mr Chef.`,
     prompt: 'Prompt système',
     promptIntro: (robot: string) => `Consignes envoyées à l’IA. {{robot}} = « ${robot} », {{programs}} = ses programmes.`,
