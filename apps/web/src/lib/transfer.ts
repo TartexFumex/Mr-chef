@@ -15,7 +15,7 @@ import { tr } from '../i18n'
 export interface TransferBundle {
   v: 1
   createdAt: number
-  prefs?: Pick<Settings, 'robotId' | 'activeProvider' | 'models' | 'systemPrompt' | 'defaultServings'> & { relayMode?: Settings['relayMode'] }
+  prefs?: Pick<Settings, 'robotId' | 'activeProvider' | 'models' | 'systemPrompt' | 'defaultServings'> & { relayMode?: Settings['relayMode']; weighIngredients?: boolean }
   relay?: { url: string; secret: string }
   ai?: Partial<Record<ProviderId, string>>
   mc?: { session: string; user: string | null; expiresAt: number | null }
@@ -74,6 +74,7 @@ export async function buildBundle(choice: TransferChoice): Promise<TransferBundl
       systemPrompt: s.systemPrompt,
       defaultServings: s.defaultServings,
       relayMode: s.relayMode,
+      weighIngredients: s.weighIngredients,
     }
   }
   if (choice.relay) {

@@ -60,7 +60,7 @@ async function runModel(user: string, opts: AiOpts): Promise<GenerationResult> {
   const raw = await provider.generate({
     apiKey,
     model,
-    system: systemPromptFor(robot, settings.systemPrompt, lang),
+    system: systemPromptFor(robot, settings.systemPrompt, lang, { weighing: settings.weighIngredients }),
     user,
     schema: buildAiJsonSchema(robot),
     signal: opts.signal,

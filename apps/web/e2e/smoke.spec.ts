@@ -304,3 +304,36 @@ test('sans clé d’API : Gaston prévient et la création manuelle reste possib
   await page.getByRole('button', { name: /Créer une recette à la main/ }).click()
   await expect(page.getByLabel('Titre', { exact: true })).toHaveValue('Nouvelle recette')
 })
+
+test('la pesée des ingrédients suit le réglage et le robot', async ({ page }) => {
+  const systems: string[] = []
+  await mockMistral(page)
+  page.on('request', (r) => {
+    if (r.url() === 'https://api.mistral.ai/v1/chat/completions') systems.push(r.postData() ?? '')
+  })
+  await page.goto('./#/onboarding')
+  await page.getByRole('button', { name: /Passer : je publierai plus tard/ }).click()
+  await page.getByRole('button', { name: /Passer : recettes en local seulement/ }).click()
+  await page.getByText('Monsieur Cuisine Smart', { exact: true }).click()
+  await page.getByRole('button', { name: 'Continuer' }).click()
+  await page.getByLabel(/Clé API Mistral/).fill('test-key-123456')
+  await page.getByRole('button', { name: 'Enregistrer', exact: true }).click()
+  await page.getByRole('button', { name: 'Commencer à cuisiner' }).click()
+
+  const generate = async () => {
+    await page.goto('./#/')
+    await page.getByPlaceholder(/Décrivez votre envie/).fill('Une soupe')
+    await page.getByRole('button', { name: 'Générer la recette' }).click()
+    await expect(page.getByLabel('Titre', { exact: true })).toHaveValue(AI_RECIPE.title)
+  }
+  await generate()
+  expect(systems.at(-1)).toContain('Pesée des ingrédients')
+
+  await page.goto('./#/parametres')
+  const weigh = page.getByRole('checkbox', { name: /Peser chaque ingrédient/ })
+  await expect(weigh).toBeChecked()
+  await weigh.click()
+  await expect(weigh).not.toBeChecked()
+  await generate()
+  expect(systems.at(-1)).not.toContain('Pesée des ingrédients')
+})

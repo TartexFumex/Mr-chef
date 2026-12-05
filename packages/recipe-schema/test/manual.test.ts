@@ -33,7 +33,7 @@ describe('mode « Sans robot »', () => {
     expect(fr).toContain('sans robot')
     expect(fr).not.toContain('Prompt perso')
     expect(systemPromptFor(manual, null, 'en')).toContain('without a kitchen robot')
-    expect(systemPromptFor(getRobot('connect'), 'Pour {{robot}}', 'fr')).toBe('Pour Monsieur Cuisine Connect')
+    expect(systemPromptFor(getRobot('connect'), 'Pour {{robot}}', 'fr', { weighing: false })).toBe('Pour Monsieur Cuisine Connect')
   })
 
   it('retire les programmes des étapes en passant sans robot', () => {

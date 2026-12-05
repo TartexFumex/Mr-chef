@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { CATEGORIES, COMPLEXITIES, NUTRIENTS, getRobot, type Recipe, type RobotId } from '@mr-chef/recipe-schema'
+import { CATEGORIES, COMPLEXITIES, NUTRIENTS, canWeigh, getRobot, type Recipe, type RobotId } from '@mr-chef/recipe-schema'
 import { useOnline } from '../components/Banners'
 import { ChefSays } from '../components/Chef'
 import { SharePanel } from '../components/SharePanel'
@@ -190,7 +190,7 @@ function RecipeViewLoaded({ rec }: { rec: RecipeRecord }) {
               <form className="revise-form stack" onSubmit={(e) => void revise(e)}>
                 <ChefSays size={44}>{t.revise.label}</ChefSays>
                 <div className="ideas" role="group" aria-label={t.home.ideasLabel}>
-                  {t.revise.ideas.map((idea) => (
+                  {[...(canWeigh(getRobot(rec.robotId)) ? [t.revise.weighIdea] : []), ...t.revise.ideas].map((idea) => (
                     <button key={idea} type="button" className="idea" onClick={() => setRequest(idea)}>
                       {idea}
                     </button>

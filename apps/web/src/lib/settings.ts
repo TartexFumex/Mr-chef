@@ -22,6 +22,8 @@ export interface Settings {
   lang: 'fr' | 'en' | null
   /** Date à laquelle l'invitation à installer l'application a été écartée. */
   installDismissedAt: number | null
+  /** Faire peser chaque ingrédient au robot quand il a une balance. */
+  weighIngredients: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastRefreshAt: null,
   lang: null,
   installDismissedAt: null,
+  weighIngredients: true,
 }
 
 export async function getSettings(): Promise<Settings> {

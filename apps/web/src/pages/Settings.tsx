@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { defaultSystemPrompt, getRobot } from '@mr-chef/recipe-schema'
+import { canWeigh, defaultSystemPrompt, getRobot } from '@mr-chef/recipe-schema'
 import { AiKeyEditor } from '../components/AiKeyEditor'
 import { Dialog } from '../components/Dialog'
 import { Icon } from '../components/Icon'
@@ -115,6 +115,20 @@ export function Settings() {
                 style={{ width: 90 }}
               />
             </label>
+            {!robot.manual && (
+              <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={canWeigh(robot) && settings.weighIngredients}
+                disabled={!canWeigh(robot)}
+                onChange={(e) => void setSettings({ weighIngredients: e.target.checked })}
+              />
+              <span>{t.settings.weigh}</span>
+            </label>
+            <p className="muted small">{canWeigh(robot) ? t.settings.weighHint : t.settings.weighUnavailable(robot.name)}</p>
+              </>
+            )}
           </div>
         </section>
 
