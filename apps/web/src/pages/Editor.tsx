@@ -33,7 +33,7 @@ import { deleteRecipeLocal, prepareImage, releaseImageUrl, saveRecipe, storeImag
 import { publishRecipe, resolveConflict, unpublishRecipe } from '../lib/sync'
 import { useSettings } from '../lib/settings'
 import { db } from '../db/db'
-import { categoryLabel, describeFix, unitLabel, useLang, useT } from '../i18n'
+import { categoryLabel, describeFix, robotName, unitLabel, useLang, useT } from '../i18n'
 import { NumberInput } from '../components/NumberInput'
 
 export function Editor() {
@@ -73,6 +73,9 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
   const [initialFixes, setInitialFixes] = useState<Fix[]>(() => (location.state as { fixes?: Fix[] } | null)?.fixes ?? [])
   const imageUrl = useImageUrl(rec.imageId)
   const robot = getRobot(rec.robotId)
+  // Lectures directes (pas d'appel de fonction sur robot) : le React Compiler garde ainsi le useMemo plus bas.
+  const robotLabel = robot.manual ? t.robot.none : robot.name
+  const publishable = !robot.manual
   const state = syncStateOf(rec)
 
   // Reprend la version en base si elle change ailleurs (actualisation, conflit résolu).
@@ -129,7 +132,8 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
     setDraft(fitted)
     setInitialFixes(fixes)
     await saveRecipe(rec.id, { recipe: fitted, robotId })
-    toast(fixes.length ? t.editor.robotChangedFixes(target.name, fixes.length) : t.editor.robotChanged(target.name))
+    if (target.manual) toast(fixes.length ? t.editor.manualChangedFixes(fixes.length) : t.editor.manualChanged)
+    else toast(fixes.length ? t.editor.robotChangedFixes(target.name, fixes.length) : t.editor.robotChanged(target.name))
   }
 
   const liveFixes = useMemo(() => fitRecipeToRobot(draft, robot).fixes, [draft, robot])
@@ -202,11 +206,11 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
         {initialFixes.length > 0 && (
           <details className="notice info" key={rec.robotId}>
             <summary>
-              {t.editor.adjustments(initialFixes.length, robot.name)}
+              {robot.manual ? t.editor.manualAdjustments(initialFixes.length) : t.editor.adjustments(initialFixes.length, robot.name)}
             </summary>
             <ul className="fixes small">
               {initialFixes.map((f, i) => (
-                <li key={i}>{describeFix(f, t, robot.name, lang)}</li>
+                <li key={i}>{describeFix(f, t, robotLabel, lang, robot.manual)}</li>
               ))}
             </ul>
           </details>
@@ -272,7 +276,7 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
               >
                 {ROBOTS.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.name}
+                    {robotName(r, t)}
                   </option>
                 ))}
               </select>
@@ -422,7 +426,7 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
               {t.editor.willAdjust(robot.name)}
               <ul className="fixes">
                 {liveFixes.map((f, i) => (
-                  <li key={i}>{describeFix(f, t, robot.name, lang)}</li>
+                  <li key={i}>{describeFix(f, t, robotLabel, lang, robot.manual)}</li>
                 ))}
               </ul>
             </div>
@@ -457,13 +461,16 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
                   onChange={(e) => setStep(si, { description: e.target.value })}
                   style={{ marginTop: 8 }}
                 />
-                <button
-                  type="button"
-                  className={`mode-pill${step.mode ? '' : ' empty'}`}
-                  onClick={() => setModeStep(step.key)}
-                >
-                  {step.mode ? modeSummary(step.mode) : t.editor.addProgram}
-                </button>
+                {/* Sans robot : pas de programme à régler, l'étape se fait à la main. */}
+                {(step.mode || robot.modes.length > 0) && (
+                  <button
+                    type="button"
+                    className={`mode-pill${step.mode ? '' : ' empty'}`}
+                    onClick={() => setModeStep(step.key)}
+                  >
+                    {step.mode ? modeSummary(step.mode) : t.editor.addProgram}
+                  </button>
+                )}
               </div>
             )}
           </SortableList>
@@ -512,13 +519,15 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
         <div className="grow small muted">
           {rec.sync.error ? (
             <span style={{ color: 'var(--tomate)' }}>{rec.sync.error}</span>
+          ) : !publishable && state === 'local' ? (
+            t.editor.noPublish
           ) : rec.sync.lastSyncedAt ? (
             t.editor.syncedAgo(relativeTime(rec.sync.lastSyncedAt))
           ) : (
             t.editor.savedLocal
           )}
         </div>
-        {state === 'local' && (
+        {publishable && state === 'local' && (
           <button
             type="button"
             className="btn primary"
@@ -530,7 +539,7 @@ function EditorLoaded({ rec }: { rec: RecipeRecord }) {
             <Icon name="upload" /> <span className="btn-label">{publishLabel}</span>
           </button>
         )}
-        {state === 'desynced' && (
+        {publishable && state === 'desynced' && (
           <button type="button" className="btn primary" disabled={!!busy} onClick={() => void run('publish')} aria-label={updateLabel} title={updateLabel}>
             <Icon name="refresh" /> <span className="btn-label">{updateLabel}</span>
           </button>

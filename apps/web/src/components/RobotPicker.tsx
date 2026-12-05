@@ -1,5 +1,5 @@
 import { modeText, ROBOTS, type RobotId } from '@mr-chef/recipe-schema'
-import { useLang, useT } from '../i18n'
+import { robotName, useLang, useT } from '../i18n'
 
 export function RobotPicker({ value, onChange }: { value: RobotId; onChange: (id: RobotId) => void }) {
   const t = useT()
@@ -11,12 +11,18 @@ export function RobotPicker({ value, onChange }: { value: RobotId; onChange: (id
         <label key={r.id} className="choice">
           <input type="radio" name="robot" value={r.id} checked={value === r.id} onChange={() => onChange(r.id)} />
           <span>
-            <strong>{r.name}</strong>
+            <strong>{robotName(r, t)}</strong>
             <br />
             <span className="muted small">
-              {t.robot.programs(r.modes.slice(0, 4).map((m) => modeText(m.type, lang).label).join(', '))}
-              {r.modes.length > 4 && t.robot.more(r.modes.length - 4)}
-              {!r.verified && t.robot.unverified}
+              {r.manual ? (
+                t.robot.noneHint
+              ) : (
+                <>
+                  {t.robot.programs(r.modes.slice(0, 4).map((m) => modeText(m.type, lang).label).join(', '))}
+                  {r.modes.length > 4 && t.robot.more(r.modes.length - 4)}
+                  {!r.verified && t.robot.unverified}
+                </>
+              )}
             </span>
           </span>
         </label>

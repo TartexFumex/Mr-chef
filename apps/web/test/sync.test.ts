@@ -106,6 +106,16 @@ describe('synchronisation', () => {
     expect(syncStateOf((await db.recipes.get(id))!)).toBe('published')
   })
 
+  it('ne publie rien pour une recette sans robot', async () => {
+    const id = await createRecipeRecord({ recipe: sample(), robotId: 'none', origin: { provider: 'manual', model: null, prompt: null } })
+    await db.recipes.update(id, { pending: 'publish' })
+    await publishRecipe(id)
+    expect(relay.calls).toHaveLength(0)
+    const rec = (await db.recipes.get(id))!
+    expect(rec.pending).toBeNull()
+    expect(syncStateOf(rec)).toBe('local')
+  })
+
   it('dépublie : corbeille côté Monsieur Cuisine, recette gardée en locale', async () => {
     const id = await createRecipeRecord({ recipe: sample(), robotId: 'connect', origin: { provider: 'manual', model: null, prompt: null } })
     await publishRecipe(id)

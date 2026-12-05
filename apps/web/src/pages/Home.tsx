@@ -11,7 +11,7 @@ import { generateRecipe, PROVIDERS, useAiProvider } from '../lib/ai'
 import { errorMessage } from '../lib/mc'
 import { createRecipeRecord, useRecipes } from '../lib/recipes'
 import { useSettings } from '../lib/settings'
-import { useLang, useT } from '../i18n'
+import { robotName, useLang, useT } from '../i18n'
 
 /** Accueil en conversation : Gaston pose la question, on répond dans le champ en bas. */
 export function Home() {
@@ -45,7 +45,7 @@ export function Home() {
   const portions = servings ?? settings.defaultServings
   const provider = aiProvider ? PROVIDERS[aiProvider] : null
   const model = aiProvider ? (settings.models[aiProvider] ?? provider?.defaultModels[0]?.label) : null
-  const robot = getRobot(settings.robotId).name.replace(/^Monsieur Cuisine\s+/, '')
+  const robot = robotName(getRobot(settings.robotId), t).replace(/^Monsieur Cuisine\s+/, '')
 
   async function generate(e: React.FormEvent) {
     e.preventDefault()
