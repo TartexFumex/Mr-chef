@@ -1,5 +1,6 @@
 import {
   applyRemoteIds,
+  canPublish,
   fitRecipeToRobot,
   fromMcRecord,
   getRobot,
@@ -47,6 +48,12 @@ async function ensureMedia(client: McClient, rec: RecipeRecord) {
  * Première publication : création en brouillon puis PUT en private-publish, comme le site officiel.
  */
 export async function publishRecipe(id: string): Promise<void> {
+  // Mode « Sans robot » : rien à envoyer, le site Monsieur Cuisine exige un modèle de robot.
+  const target = await db.recipes.get(id)
+  if (target && !canPublish(getRobot(target.robotId))) {
+    if (target.pending === 'publish') await db.recipes.update(id, { pending: null })
+    return
+  }
   if (isOffline()) {
     await db.recipes.update(id, { pending: 'publish' })
     return

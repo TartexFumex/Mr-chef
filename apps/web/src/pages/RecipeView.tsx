@@ -9,7 +9,7 @@ import { StatusBadge } from '../components/StatusBadge'
 import { toast, toastError } from '../components/toast'
 import { TopBar } from '../components/TopBar'
 import type { RecipeRecord } from '../db/db'
-import { categoryLabel, unitLabel, useLang, useT } from '../i18n'
+import { categoryLabel, robotName, unitLabel, useLang, useT } from '../i18n'
 import { PROVIDERS, reviseRecipe, useAiProvider, type GenerationResult } from '../lib/ai'
 import { formatMinutes, modeSummary } from '../lib/format'
 import { errorMessage } from '../lib/mc'
@@ -276,7 +276,7 @@ export function RecipeBody({
         {r.preparationTime > 0 && <li>{t.view.prep(formatMinutes(r.preparationTime))}</li>}
         {r.readyInTime > 0 && <li>{t.view.ready(formatMinutes(r.readyInTime))}</li>}
         {complexity && <li>{t.complexity[complexity.key] ?? complexity.label}</li>}
-        <li>{robot.name}</li>
+        <li>{robotName(robot, t)}</li>
       </ul>
       {categories.length > 0 && (
         <div className="chips" style={{ marginTop: 8 }}>

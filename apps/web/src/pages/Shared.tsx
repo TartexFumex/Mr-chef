@@ -61,7 +61,11 @@ export function Shared() {
           <>
             <div className="stack">
               <ChefSays size={44}>{t.share.chefReceived}</ChefSays>
-              {otherRobot && <p className="notice warn small">{t.share.otherRobot(getRobot(shared.robotId).name)}</p>}
+              {otherRobot && (
+                <p className="notice warn small">
+                  {getRobot(shared.robotId).manual ? t.share.manualRecipe : t.share.otherRobot(getRobot(shared.robotId).name)}
+                </p>
+              )}
             </div>
             <RecipeBody
               recipe={shared.recipe}

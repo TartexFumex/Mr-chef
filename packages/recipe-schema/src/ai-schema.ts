@@ -92,7 +92,8 @@ export function buildAiJsonSchema(robot: RobotProfile): Record<string, unknown> 
           properties: {
             title: { type: 'string' },
             description: { type: 'string' },
-            program: { anyOf: [{ type: 'null' }, program] },
+            // Sans robot : aucun programme possible, l'étape est toujours manuelle.
+            program: robot.modes.length ? { anyOf: [{ type: 'null' }, program] } : { type: 'null' },
           },
         },
       },

@@ -122,7 +122,7 @@ export function Settings() {
           <h2>{t.settings.prompt}</h2>
           <div className="card stack">
             <p className="muted small">
-              {t.settings.promptIntro(robot.name)}
+              {robot.manual ? t.settings.promptManual : t.settings.promptIntro(robot.name)}
             </p>
             <textarea rows={14} className="mono" aria-label={t.settings.prompt} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
             <div className="row end">
